@@ -116,7 +116,7 @@ $("make").onsubmit = e => {
   $("word").blur();
   $("title").scrollIntoView({ behavior: "smooth", block: "start" });
 };
-function open() {
+function arrive() {
   const sent = reveal(location.hash.slice(1));
   if (sent && !show(sent)) {
     $("title").textContent = "Somebody hid a word in this maze";
@@ -124,5 +124,5 @@ function open() {
     $("send").hidden = $("post").hidden = true;
   } else show("hello");
 }
-addEventListener("hashchange", open);
-open();
+addEventListener("hashchange", arrive);
+arrive();
