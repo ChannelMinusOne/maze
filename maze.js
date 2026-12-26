@@ -204,6 +204,8 @@ function build(text) {
 // One block, again and again. In every loop a cell looks at the 5 x 5 cells around it (4 heads), then adds a small step of its own.
 // Cells further away get a weight below e^-400, too small to change a number, so leaving them out changes nothing. A cell is worked
 // out again only if one of its 25 changed in the last loop: otherwise the same sum would come out.
+function times(w, from, at, to, off) { const { r, c, v } = w, m = v.length; for (let k = 0; k < m; k++) to[off + c[k]] += from[at + r[k]] * v[k]; }
+function plus(w, to) { const { c, v } = w, m = v.length; for (let k = 0; k < m; k++) to[c[k]] += v[k]; }
 class Network {
   constructor(net, maze) {
     const D = this.D = 35, n = this.n = maze.n, m = n * n;
@@ -223,57 +225,57 @@ class Network {
     this.todo = Array.from({ length: m }, (_, i) => i); this.loop = 0; this.done = false; this.marked = 0;
     for (let i = 0; i < m; i++) { this.keys(i); this.answer[i] = this.read(i); }
   }
-  times(name, from, at, to, off) { const { r, c, v } = this.list[name]; for (let k = 0; k < v.length; k++) to[off + c[k]] += from[at + r[k]] * v[k]; }
-  plus(name, to) { const { c, v } = this.list[name]; for (let k = 0; k < v.length; k++) to[c[k]] += v[k]; }
   keys(i) {
-    this.k.fill(0, i * 32, i * 32 + 32); this.v.fill(0, i * 32, i * 32 + 32);
-    this.times("L0.Wk", this.h, i * this.D, this.k, i * 32); this.times("L0.Wv", this.h, i * this.D, this.v, i * 32);
+    const { h, k, v, D } = this, from = i * 32;
+    k.fill(0, from, from + 32); v.fill(0, from, from + 32);
+    times(this.list["L0.Wk"], h, i * D, k, from); times(this.list["L0.Wv"], h, i * D, v, from);
   }
   read(i) {
     const s = new Float64Array(5);
-    this.times("out.W", this.h, i * this.D, s, 0);
-    this.plus("out.b", s);
+    times(this.list["out.W"], this.h, i * this.D, s, 0);
+    plus(this.list["out.b"], s);
     let best = 0;
     for (let k = 1; k < 5; k++) if (s[k] > s[best]) best = k;
     return best;                                                                    // 4 is the sign o: on the way
   }
   step() {
     if (this.done) return false;
-    const { n, D, h, k, v } = this, now = this.loop + 1, root = Math.sqrt(8);
-    const q = new Float64Array(32), mix = new Float64Array(32), score = new Float64Array(25), near = new Int32Array(25), inner = new Float64Array(86);
-    const fresh = [], old = [];
-    for (const i of this.todo) {
-      const r = Math.floor(i / n), c = i % n;
-      q.fill(0); mix.fill(0);
-      this.times("L0.Wq", h, i * D, q, 0);
+    const { n, D, h, k, v, todo } = this, now = this.loop + 1, root = Math.sqrt(8), W = this.list;
+    const Wq = W["L0.Wq"], Wo = W["L0.Wo"], W1 = W["L0.W1"], b1 = W["L0.b1"], W2 = W["L0.W2"], b2 = W["L0.b2"];
+    const q = new Float64Array(32), mix = new Float64Array(32), score = new Float64Array(25), near = new Int32Array(25), inner = new Float64Array(86), x = new Float64Array(D);
+    const fresh = new Float64Array(todo.length * D), old = [];
+    for (const i of todo) {
+      const r = Math.floor(i / n), c = i % n, own = i * D;
+      q.fill(0); mix.fill(0); inner.fill(0);
+      times(Wq, h, own, q, 0);
       let count = 0;
       for (let a = Math.max(0, r - 2); a <= Math.min(n - 1, r + 2); a++) for (let b = Math.max(0, c - 2); b <= Math.min(n - 1, c + 2); b++) near[count++] = a * n + b;
       for (let head = 0; head < 32; head += 8) {
         let top = -Infinity, sum = 0;
         for (let j = 0; j < count; j++) {
+          const at = near[j] * 32;
           let s = 0;
-          for (let d = head; d < head + 8; d++) s += q[d] * k[near[j] * 32 + d];
+          for (let d = head; d < head + 8; d++) s += q[d] * k[at + d];
           score[j] = s /= root;
           if (s > top) top = s;
         }
-        for (let j = 0; j < count; j++) sum += score[j] = Math.exp(score[j] - top);
-        for (let j = 0; j < count; j++) { const e = score[j] / sum; if (e) for (let d = head; d < head + 8; d++) mix[d] += e * v[near[j] * 32 + d]; }
+        for (let j = 0; j < count; j++) { const s = score[j] - top; sum += score[j] = s < -746 ? 0 : Math.exp(s); }      // below -746 the result is 0 anyway
+        for (let j = 0; j < count; j++) if (score[j]) { const e = score[j] / sum, at = near[j] * 32; for (let d = head; d < head + 8; d++) mix[d] += e * v[at + d]; }
       }
-      const x = h.slice(i * D, i * D + D);
-      this.times("L0.Wo", mix, 0, x, 0);
-      inner.fill(0);
-      this.times("L0.W1", x, 0, inner, 0);
-      this.plus("L0.b1", inner);
+      for (let d = 0; d < D; d++) x[d] = h[own + d];
+      times(Wo, mix, 0, x, 0);
+      times(W1, x, 0, inner, 0);
+      plus(b1, inner);
       for (let d = 0; d < 86; d++) if (inner[d] < 0) inner[d] = 0;
-      this.times("L0.W2", inner, 0, x, 0);
-      this.plus("L0.b2", x);
-      for (let d = 0; d < D; d++) if (x[d] !== h[i * D + d]) { fresh.push(x); old.push(i); break; }
+      times(W2, inner, 0, x, 0);
+      plus(b2, x);
+      for (let d = 0; d < D; d++) if (x[d] !== h[own + d]) { fresh.set(x, old.length * D); old.push(i); break; }
     }
-    if (!fresh.length) { this.done = true; return false; }
+    if (!old.length) { this.done = true; return false; }
     this.loop = now;
     const next = [], stamp = this.stamp || (this.stamp = new Int32Array(n * n));
     old.forEach((i, j) => {
-      h.set(fresh[j], i * D);
+      h.set(fresh.subarray(j * D, j * D + D), i * D);
       this.keys(i);
       if (this.first[i] < 0) this.first[i] = now;
       const s = this.read(i);
