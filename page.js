@@ -59,11 +59,11 @@ function find() {
   let last = performance.now(), owed = 0;
   const frame = now => {
     if (mine !== run) return;
-    owed += (now - last) / 1000 * (network.marked ? far / 6 : far / 2.6);           // loops per second: the wave takes about 3 seconds, the way back 6
+    const gap = Math.min(500, now - last), speed = network.marked ? far / 6 : far / 2.6;   // loops per second: the wave takes about 3 seconds, the way back 6
+    owed = Math.min(owed + gap / 1000 * speed, speed);
     last = now;
-    const until = performance.now() + (slow ? 400 : 13);
+    const until = performance.now() + (slow ? 400 : Math.max(13, gap * .6));             // where pictures come slowly, do more work between two of them
     while ((slow || owed >= 1) && !network.done && performance.now() < until) { network.step(); owed--; }
-    if (owed > 40) owed = 40;
     draw(canvas, canvas.width, 0);
     network.done ? fade(performance.now()) : requestAnimationFrame(frame);
   };
