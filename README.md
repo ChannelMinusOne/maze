@@ -6,7 +6,7 @@
 
 ## The network
 
-It isn't ours. It comes from [Looped Weight-Space Programming](https://arxiv.org/abs/2612.41432) by Abdelrahman Elsayed, Ahmed Heakl, Abdelrahman Shaker, Fahad Khan and Salman Khan. They asked a language model, Claude Opus 5.5, to write down the weights of a small transformer that solves mazes. It had all 19,936 of them after 39 minutes. No training, no examples. When the authors started the same network from random weights and trained it on 1,000 mazes, it solved none of the test mazes.
+It isn't ours. It comes from [Looped Weight-Space Programming](https://arxiv.org/abs/2612.41432) by Abdelrahman Elsayed, Ahmed Heakl, Abdelrahman Shaker, Fahad Khan and Salman Khan. They asked a language model, Claude Opus 5.5, to write down the weights of a small transformer that solves mazes. It had all 19,936 of them after 39 minutes. No training, no examples. When the authors started the same network from random weights and trained it on 1,000 mazes, it solved none of the test mazes. YannisDC [reports](https://github.com/mbzuai-oryx/LoopedWSP/pull/1) that training does get there with four changes.
 
 Their weights are in [`net.js`](net.js), unchanged ([MIT license](LICENSE-LoopedWSP), from [their repository](https://github.com/mbzuai-oryx/LoopedWSP)). 922 of the 19,936 aren't zero, so the file only lists those.
 
