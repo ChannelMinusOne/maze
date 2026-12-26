@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>There's a word in this maze</title>
+<meta name="description" content="The only way out writes it. A network that nobody ever trained will find it.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self' blob:; style-src 'self'">
+<meta property="og:title" content="There's a word in this maze">
+<meta property="og:description" content="The only way out writes it. A network that nobody ever trained will find it.">
+<meta property="og:image" content="https://channelminusone.github.io/maze/card.png">
+<meta property="og:url" content="https://channelminusone.github.io/maze/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header><a href="https://channelminusone.github.io/">CH −1</a></header>
+<h1 id="title">There's a word in this maze</h1>
+<p id="lead">The only way out writes it. Look for it yourself, or send in a network that nobody ever trained.</p>
+<canvas id="maze" width="1016" height="1016" role="img" aria-label="A square maze. Two dots mark the start and the way out."></canvas>
+<p class="buttons"><button id="find" class="main">Send in the network</button><button id="send" hidden>Send this maze</button><button id="post" hidden>Post it on X</button><button id="save" hidden>Save the picture</button></p>
+<p id="note" class="small" aria-live="polite"></p>
+<form id="make">
+<label for="word" id="ask">Hide your own word</label>
+<div><input id="word" maxlength="48" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="a name, a message"><button class="main">Hide it</button></div>
+<p id="trouble" class="small" aria-live="polite"></p>
+</form>
+<h2>What you're looking at</h2>
+<p>The blue is the network feeling its way, starting from the exit. Every loop takes it one step further, down every corridor at once. When it touches the start, it turns around and marks the way in yellow.</p>
+<p>It's a transformer with 19,936 weights, and it has never seen a training example. Claude Opus 5.5 wrote the weights, for <a href="https://arxiv.org/abs/2612.41432">a paper by Abdelrahman Elsayed, Ahmed Heakl, Abdelrahman Shaker, Fahad Khan and Salman Khan</a>. They also trained the same network the usual way, on 1,000 mazes. It didn't solve a single test maze.</p>
+<p>The mazes are ours. The network is theirs, unchanged, and it runs here in your browser. Your word stays in the link. Nobody else gets to see it, and neither do we.</p>
+<footer><a href="https://x.com/ChannelMinusOne">@ChannelMinusOne</a> · <a href="https://github.com/ChannelMinusOne/maze">code</a> · <a href="https://github.com/mbzuai-oryx/LoopedWSP">their network</a></footer>
+</main>
+<script src="net.js"></script>
+<script src="maze.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

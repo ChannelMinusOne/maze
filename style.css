@@ -1,0 +1,25 @@
+:root { color-scheme: dark; --dark: #15171c; --paper: #f0ece2; --yellow: #ffc81e; --gray: #a3a18f; }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--dark); color: var(--paper); font: 19px/1.5 Bahnschrift, "DIN Alternate", "Segoe UI", system-ui, sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 20px 20px 60px; }
+header a { color: var(--gray); text-decoration: none; letter-spacing: .06em; }
+h1 { font-size: clamp(34px, 7.4vw, 58px); line-height: 1.08; margin: 22px 0 12px; text-wrap: balance; }
+h2 { font-size: 27px; margin: 46px 0 10px; }
+p { margin: 0 0 14px; text-wrap: pretty; }
+a { color: var(--yellow); }
+canvas { display: block; width: 100%; height: auto; margin: 22px 0 18px; border-radius: 6px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+button { font: inherit; color: var(--paper); background: #2a2e38; border: 0; border-radius: 999px; padding: 11px 22px; cursor: pointer; }
+button.main { background: var(--yellow); color: var(--dark); font-weight: 700; }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid #7ec4ff; outline-offset: 3px; }
+[hidden] { display: none !important; }
+.small { font-size: 16px; color: var(--gray); min-height: 1.5em; }
+form { margin-top: 26px; padding: 22px; background: #1e2128; border-radius: 14px; }
+label { display: block; font-size: 23px; font-weight: 700; margin-bottom: 12px; }
+form div { display: flex; gap: 10px; }
+input { flex: 1; min-width: 0; font: inherit; font-size: 21px; color: var(--paper); background: var(--dark); border: 2px solid #4a4e5a; border-radius: 10px; padding: 9px 14px; }
+input::placeholder { color: #85837a; }
+form .small { margin: 8px 0 0; }
+footer { margin-top: 44px; color: var(--gray); font-size: 16px; }
+@media (max-width: 460px) { form div { flex-wrap: wrap; } form div button { width: 100%; } }

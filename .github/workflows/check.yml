@@ -1,0 +1,28 @@
+# Gives the maze of the film to the authors' own program, with their own weights, and compares its answer with ours.
+name: check
+on:
+  push:
+    branches: [main]
+    paths: [film/maze.txt, film/out.txt, .github/workflows/check.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  their-program:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: mbzuai-oryx/LoopedWSP
+          ref: faa5fa4f7fc5c0d82a7a47895ad7521d9cbc40dd
+          path: theirs
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install numpy==2.5.5
+      - run: |
+          python theirs/weights/run_grid.py film/maze.txt > said.txt
+          tail -1 said.txt
+          head -127 said.txt | diff - film/out.txt && echo "Their program gives the same answer, cell by cell."
